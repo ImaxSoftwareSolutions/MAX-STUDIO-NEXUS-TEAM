@@ -1,0 +1,7 @@
+app/src/main/assets/libs/testkey.zip 1e596fb2945f1f0c906ceafd9249f93c43592b8a498b2a09e600f4b3b098631b 2393
+app/src/main/assets/libs/libs.zip cd503bce534cbcc3a7693384a081697b400617120c7ca7a0e93906864eb61e8e 26688760
+app/src/main/assets/libs/dexs.zip 1b24fae833477f6cc75879ce9010cb7bf160f9232db8318e708c40bf6c30932b 8450422
+app/src/main/assets/libs/android.jar.zip 8e9419326ba4ceb4b5a78ed7ff28b2339f2a079981ba0c31a5d5a10a4808b381 24149775
+app/src/main/assets/resource/600/res.zip 5cae994fd639ef5f386e30e5d1516da642f453cbc278bbbe3aedfd9b3de70983 13805
+app/src/main/assets/icons/icon_pack.zip 78d5d26cc9b655cbf6d9f3fb328a5cc971dddca4b5d7ebeefa5a69cafbd7060e 5335950
+app/src/main/assets/template.zip 5f57f505acb68ec30438eedfe9e2a323ac142c08ade4e846f101a7d9a03baa44 915
