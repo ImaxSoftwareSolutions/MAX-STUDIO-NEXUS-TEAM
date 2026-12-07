@@ -134,6 +134,9 @@ dependencies {
     implementation platform(libs.firebase.bom)
     implementation libs.bundles.firebase
 
+    // AdMob rewarded ads (coins)
+    implementation libs.bundles.ads
+
     coreLibraryDesugaring libs.desugar.jdk.libs.nio
 }
 

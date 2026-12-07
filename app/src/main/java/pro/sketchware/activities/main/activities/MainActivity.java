@@ -1,7 +1,9 @@
 package pro.sketchware.activities.main.activities;
 
+import android.Manifest;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.net.Uri;
@@ -19,6 +21,8 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.IdRes;
 import androidx.annotation.NonNull;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 import androidx.appcompat.app.ActionBarDrawerToggle;
 import androidx.core.splashscreen.SplashScreen;
 import androidx.drawerlayout.widget.DrawerLayout;
@@ -27,6 +31,10 @@ import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 
 import com.besome.sketch.lib.base.BasePermissionAppCompatActivity;
+import pro.sketchware.coins.AccountStore;
+import pro.sketchware.coins.AuthActivity;
+import pro.sketchware.coins.CoinApi;
+import pro.sketchware.utility.StorageCaseFixer;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.FirebaseApp;
@@ -61,6 +69,7 @@ public class MainActivity extends BasePermissionAppCompatActivity {
     private ActionBarDrawerToggle drawerToggle;
     private DB u;
     private Snackbar storageAccessDenied;
+    private final AccountStore.Listener coinListener = coins -> showCoins();
     private MainBinding binding;
     private final OnBackPressedCallback closeDrawer = new OnBackPressedCallback(false) {
         @Override
@@ -94,6 +103,7 @@ public class MainActivity extends BasePermissionAppCompatActivity {
     // onRequestPermissionsResult but for Storage access only, and only when granted
     public void g(int i) {
         if (i == 9501) {
+            StorageCaseFixer.fix();
             allFilesAccessCheck();
 
             if (activeFragment instanceof ProjectsFragment) {
@@ -187,7 +197,14 @@ public class MainActivity extends BasePermissionAppCompatActivity {
             showNoticeNeedStorageAccess();
         }
         if (hasStorageAccess) {
+            StorageCaseFixer.fix();
             allFilesAccessCheck();
+        }
+
+        // Android 13+: needed for the "ad in 2 minutes" notification
+        if (Build.VERSION.SDK_INT >= 33
+                && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.POST_NOTIFICATIONS}, 9777);
         }
 
         if (Intent.ACTION_VIEW.equals(getIntent().getAction())) {
@@ -326,6 +343,20 @@ public class MainActivity extends BasePermissionAppCompatActivity {
     @Override
     public void onResume() {
         super.onResume();
+        if (!AccountStore.isLoggedIn()) {
+            // no account on this device -> open the create-account page directly
+            startActivity(new Intent(this, AuthActivity.class));
+        } else {
+            AccountStore.addListener(coinListener);
+            showCoins();
+            CoinApi.fetchCoins(this, (ok, json, error) -> {
+                if (ok && json != null) AccountStore.setCoins(json.optInt("coins", AccountStore.getCoins()));
+                else if ("auth".equals(error)) {
+                    AccountStore.clear();
+                    startActivity(new Intent(this, AuthActivity.class));
+                }
+            });
+        }
         /* Check if the device is running low on storage space */
         long freeMegabytes = GB.c();
         if (freeMegabytes < 100 && freeMegabytes > 0) {
@@ -338,6 +369,18 @@ public class MainActivity extends BasePermissionAppCompatActivity {
         bundle.putString(FirebaseAnalytics.Param.SCREEN_NAME, "MainActivity");
         bundle.putString(FirebaseAnalytics.Param.SCREEN_CLASS, "MainActivity");
         mAnalytics.logEvent(FirebaseAnalytics.Event.SCREEN_VIEW, bundle);
+    }
+
+    @Override
+    protected void onPause() {
+        AccountStore.removeListener(coinListener);
+        super.onPause();
+    }
+
+    private void showCoins() {
+        if (getSupportActionBar() != null && AccountStore.isLoggedIn()) {
+            getSupportActionBar().setTitle("\uD83E\uDE99 " + AccountStore.getCoins());
+        }
     }
 
     private void allFilesAccessCheck() {

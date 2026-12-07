@@ -28,6 +28,19 @@
         android:theme="@style/Theme.SketchwarePro"
         android:usesCleartextTraffic="true"
         tools:targetApi="p">
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="@string/admob_app_id" />
+
+        <activity
+            android:name="pro.sketchware.coins.AuthActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize|stateVisible" />
+
+        <receiver
+            android:name="pro.sketchware.coins.AdWarnReceiver"
+            android:exported="false" />
+
         <activity
             android:name="pro.sketchware.activities.debug.RemoteDebugActivity"
             android:exported="false"

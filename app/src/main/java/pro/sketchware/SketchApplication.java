@@ -10,6 +10,8 @@ import androidx.annotation.NonNull;
 
 import com.besome.sketch.tools.CollectErrorActivity;
 
+import pro.sketchware.coins.AdScheduler;
+import pro.sketchware.coins.RewardedAdHelper;
 import pro.sketchware.utility.AnalyticsHelper;
 import pro.sketchware.utility.theme.ThemeManager;
 
@@ -37,5 +39,7 @@ public class SketchApplication extends Application {
         super.onCreate();
         ThemeManager.applyTheme(this, ThemeManager.getCurrentTheme(this));
         AnalyticsHelper.logDeviceAbi(this);
+        RewardedAdHelper.init(this);
+        AdScheduler.install(this);
     }
 }

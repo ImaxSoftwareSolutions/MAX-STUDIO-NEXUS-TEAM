@@ -25,6 +25,9 @@ import androidx.recyclerview.widget.DiffUtil;
 
 import com.besome.sketch.adapters.ProjectsAdapter;
 import com.besome.sketch.design.DesignActivity;
+import pro.sketchware.coins.CoinConfig;
+import pro.sketchware.coins.RewardedAdHelper;
+import pro.sketchware.utility.StorageCaseFixer;
 import com.besome.sketch.editor.manage.library.ProjectComparator;
 import com.besome.sketch.projects.MyProjectSettingActivity;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -62,7 +65,10 @@ public class ProjectsFragment extends DA {
             if (data != null) {
                 String sc_id = data.getStringExtra("sc_id");
                 if (data.getBooleanExtra("is_new", false)) {
-                    toDesignActivity(sc_id);
+                    // project created -> ad (+2 coins), then open the new project
+                    RewardedAdHelper.showThen(requireActivity(), CoinConfig.REASON_PROJECT_CREATE, () -> {
+                        if (isAdded()) openDesignActivity(sc_id);
+                    });
                     addProject(sc_id);
                 } else {
                     updateProject(sc_id);
@@ -87,7 +93,14 @@ public class ProjectsFragment extends DA {
     public void b(int requestCode) {
     }
 
+    /** Opening an existing project: ad (+2 coins) first, then the project opens. */
     public void toDesignActivity(String sc_id) {
+        RewardedAdHelper.showThen(requireActivity(), CoinConfig.REASON_PROJECT_OPEN, () -> {
+            if (isAdded()) openDesignActivity(sc_id);
+        });
+    }
+
+    private void openDesignActivity(String sc_id) {
         Intent intent = new Intent(requireContext(), DesignActivity.class);
         ProjectTracker.setScId(sc_id);
         intent.putExtra("sc_id", sc_id);
@@ -225,6 +238,7 @@ public class ProjectsFragment extends DA {
         }
 
         executorService.execute(() -> {
+            StorageCaseFixer.fix(); // merge ".MaxLogics" etc. into ".maxlogics" so projects show up
             List<HashMap<String, Object>> loadedProjects = lC.a();
             loadedProjects.sort(new ProjectComparator(preference.d("sortBy"),preference.a("pinnedProject", "-1")));
 
