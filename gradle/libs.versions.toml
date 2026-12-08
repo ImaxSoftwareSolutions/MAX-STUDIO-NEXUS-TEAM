@@ -133,7 +133,6 @@ ui = ["androidx-activity", "androidx-appcompat", "androidx-splashscreen", "andro
 image = ["glide", "circleimageview"]
 coil = ["coil", "coil-kt-coil-svg"]
 networking = ["okhttp", "okio"]
-ads = ["unity-ads"]
 bundletool = ["bundletool", "protobuf-java"]
 shrinker = ["r8", "proguard-core"]
 kotlin_compiler = ["kotlinc-for1-sketchware", "woodstox-core"]
