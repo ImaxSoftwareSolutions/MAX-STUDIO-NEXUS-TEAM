@@ -66,7 +66,7 @@ firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "fir
 firebase-analytics = { module = "com.google.firebase:firebase-analytics" }
 firebase-crashlytics = { module = "com.google.firebase:firebase-crashlytics" }
 firebase-messaging = { module = "com.google.firebase:firebase-messaging" }
-play-services-ads = { module = "com.google.android.gms:play-services-ads", version = "24.4.0" }
+unity-ads = { module = "com.unity3d.ads:unity-ads", version = "4.12.5" }
 
 flexbox = { module = "com.google.android.flexbox:flexbox", version.ref = "flexbox" }
 lottie = { module = "com.airbnb.android:lottie", version.ref = "lottie" }
@@ -133,7 +133,7 @@ ui = ["androidx-activity", "androidx-appcompat", "androidx-splashscreen", "andro
 image = ["glide", "circleimageview"]
 coil = ["coil", "coil-kt-coil-svg"]
 networking = ["okhttp", "okio"]
-ads = ["play-services-ads"]
+ads = ["unity-ads"]
 bundletool = ["bundletool", "protobuf-java"]
 shrinker = ["r8", "proguard-core"]
 kotlin_compiler = ["kotlinc-for1-sketchware", "woodstox-core"]

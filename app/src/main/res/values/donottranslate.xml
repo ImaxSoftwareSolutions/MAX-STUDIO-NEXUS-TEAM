@@ -14,8 +14,6 @@
     <string name="link_discord_invite" translatable="false"></string>
     <string name="link_telegram_invite" translatable="false"></string>
     <string name="link_coin_api" translatable="false">https://maxstudio.msto.online/maxstudio/api/</string>
-    <!-- AdMob APP ID (ca-app-pub-XXXXXXXXXXXXXXXX~YYYYYYYYYY). This is Google's TEST id: replace with yours from the AdMob console. -->
-    <string name="admob_app_id" translatable="false">ca-app-pub-3940256099942544~3347511713</string>
     <string name="link_about_team" translatable="false">https://maxstudio.msto.online/maxstudio/api/about.php</string>
     <string name="link_github_commits_url" formatted="false" translatable="false">https://api.github.com/repos/Sketchware-Pro/Sketchware-Pro/commits?per_page=%s&amp;page=%s</string>
     <string name="link_github_url" translatable="false"></string>
