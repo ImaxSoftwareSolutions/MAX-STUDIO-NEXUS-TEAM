@@ -372,7 +372,7 @@ public class MainActivity extends BasePermissionAppCompatActivity {
     }
 
     @Override
-    protected void onPause() {
+    public void onPause() {
         AccountStore.removeListener(coinListener);
         super.onPause();
     }
