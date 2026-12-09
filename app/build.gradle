@@ -134,11 +134,8 @@ dependencies {
     implementation platform(libs.firebase.bom)
     implementation libs.bundles.firebase
 
-    // Unity Ads rewarded ads (coins).
-    // protobuf-javalite is excluded: the project already ships protobuf-java (bundletool), duplicate classes break the build.
-    implementation(libs.unity.ads) {
-        exclude group: "com.google.protobuf", module: "protobuf-javalite"
-    }
+    // AdMob rewarded ads (coins)
+    implementation libs.play.services.ads
 
     coreLibraryDesugaring libs.desugar.jdk.libs.nio
 }

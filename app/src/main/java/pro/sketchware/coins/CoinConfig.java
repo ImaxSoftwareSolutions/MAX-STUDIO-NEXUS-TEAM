@@ -4,11 +4,8 @@ public final class CoinConfig {
     private CoinConfig() {
     }
 
-    /** Unity Ads (Unity Dashboard -> MAX LOGICS -> Android). */
-    public static final String UNITY_GAME_ID = "800496051";
-    public static final String UNITY_REWARDED_PLACEMENT_ID = "BP_Rewarded_Android";
-    /** Set to true only while testing (shows Unity test ads, no revenue). */
-    public static final boolean UNITY_TEST_MODE = false;
+    /** AdMob rewarded ad unit. */
+    public static final String REWARDED_AD_UNIT_ID = "ca-app-pub-5520231822477362/8548105550";
 
     /** An ad is shown every 10 minutes. */
     public static final long AD_INTERVAL_MS = 10 * 60 * 1000L;

@@ -159,26 +159,35 @@ class oB @JvmOverloads constructor(@JvmField var a: Boolean = false) {
         a(File(str), z)
     }
 
+    /**
+     * Writes atomically: data goes to "<file>.tmp" first and is renamed over the real file only when
+     * the write succeeded. A crash, a killed process or a full disk can no longer leave the real file
+     * empty (that used to make projects vanish from the project list).
+     */
     @Throws(IOException::class)
     fun a(str: String, bArr: ByteArray) {
         val lastSep = str.lastIndexOf(File.separator)
         if (lastSep > 0) {
             f(str.substring(0, lastSep))
         }
-        val file = File(str)
-        if (!file.exists()) {
-            file.createNewFile()
-        }
-        var fos: FileOutputStream? = null
+        val target = File(str)
+        val tmp = File("$str.tmp")
         try {
-            fos = FileOutputStream(File(str))
-            fos.write(bArr)
-            fos.flush()
-        } finally {
-            try {
-                fos?.close()
-            } catch (_: IOException) {
+            FileOutputStream(tmp).use { fos ->
+                fos.write(bArr)
+                fos.flush()
             }
+            if (!tmp.renameTo(target)) {
+                // some file systems refuse to replace an existing file: fall back to a direct write
+                FileOutputStream(target).use { fos ->
+                    fos.write(bArr)
+                    fos.flush()
+                }
+                tmp.delete()
+            }
+        } catch (e: IOException) {
+            tmp.delete()
+            throw e
         }
     }
 
@@ -297,21 +306,8 @@ class oB @JvmOverloads constructor(@JvmField var a: Boolean = false) {
 
     @Throws(IOException::class)
     fun h(str: String): ByteArray? {
-        var fis: FileInputStream? = null
-        try {
-            fis = FileInputStream(File(str))
-            val available = fis.available()
-            if (available <= 0) {
-                return null
-            }
-            val buf = ByteArray(available)
-            fis.read(buf)
-            return buf
-        } finally {
-            try {
-                fis?.close()
-            } catch (_: Exception) {
-            }
-        }
+        // read the whole file (available() + a single read() can return a partial buffer)
+        val bytes = File(str).readBytes()
+        return if (bytes.isEmpty()) null else bytes
     }
 }

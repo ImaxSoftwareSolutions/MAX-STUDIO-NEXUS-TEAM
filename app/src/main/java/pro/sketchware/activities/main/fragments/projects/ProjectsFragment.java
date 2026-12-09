@@ -226,6 +226,25 @@ public class ProjectsFragment extends DA {
         }
     }
 
+    /**
+     * Loads the projects. If nothing could be loaded although projects exist on disk (storage hiccup,
+     * file being written), it retries once and returns null so the caller keeps the current list.
+     */
+    private List<HashMap<String, Object>> loadProjectsSafely() {
+        List<HashMap<String, Object>> loaded = lC.a();
+        if (loaded.isEmpty() && !projectsList.isEmpty() && lC.isProjectListSuspicious()) {
+            try {
+                Thread.sleep(1500);
+            } catch (InterruptedException ignored) {
+            }
+            loaded = lC.a();
+            if (loaded.isEmpty() && lC.isProjectListSuspicious()) {
+                return null;
+            }
+        }
+        return loaded;
+    }
+
     public void refreshProjectsList() {
         // Check if the fragment is still attached to the activity
         if (!isAdded()) return;
@@ -239,7 +258,19 @@ public class ProjectsFragment extends DA {
 
         executorService.execute(() -> {
             StorageCaseFixer.fix(); // merge ".MaxLogics" etc. into ".maxlogics" so projects show up
-            List<HashMap<String, Object>> loadedProjects = lC.a();
+            List<HashMap<String, Object>> loadedProjects = loadProjectsSafely();
+            if (loadedProjects == null) {
+                // loading failed temporarily: keep the list that is already shown instead of emptying it
+                Activity failedActivity = getActivity();
+                if (failedActivity != null && !failedActivity.isFinishing()) {
+                    failedActivity.runOnUiThread(() -> {
+                        if (binding != null && binding.swipeRefresh.isRefreshing()) {
+                            binding.swipeRefresh.setRefreshing(false);
+                        }
+                    });
+                }
+                return;
+            }
             loadedProjects.sort(new ProjectComparator(preference.d("sortBy"),preference.a("pinnedProject", "-1")));
 
             DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new ProjectDiffCallback(projectsList, loadedProjects));
