@@ -45,6 +45,16 @@ public class lC {
         return false;
     }
 
+    /** True if the project file (or its backup copy) of this project can be read. */
+    public static boolean hasReadableProject(String id) {
+        File dir = new File(wq.c(id));
+        for (String name : new String[]{"project", "project.bak"}) {
+            HashMap<String, Object> m = decodeProjectFile(new File(dir, name));
+            if (m != null && id.equals(yB.c(m, "sc_id"))) return true;
+        }
+        return false;
+    }
+
     private static HashMap<String, Object> decodeProjectFile(File file) {
         try {
             if (!file.isFile()) return null;
@@ -109,7 +119,7 @@ public class lC {
     private static HashMap<String, Object> rebuildProject(File dir, String id, File project) {
         try {
             if (!id.matches("\\d+")) return null;
-            if (!new File(wq.d(id)).isDirectory()) return null;
+            if (!new File(wq.b(id)).isDirectory() && !new File(wq.d(id)).isDirectory()) return null;
             if (project.exists()) {
                 // never touch a file that was written moments ago (a save may be running)
                 if (System.currentTimeMillis() - project.lastModified() < 10_000) return null;
@@ -151,6 +161,7 @@ public class lC {
     }
 
     public static void a(Context context, String str) {
+        pro.sketchware.utility.ProjectMirror.delete(str); // user deleted it on purpose: drop the internal backup too
         File file = new File(wq.c(str));
         if (file.exists()) {
             oB oBVar = new oB();

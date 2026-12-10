@@ -10,6 +10,7 @@ import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
+import android.widget.Toast;
 import android.view.ViewGroup;
 import android.widget.RadioButton;
 
@@ -27,6 +28,7 @@ import com.besome.sketch.adapters.ProjectsAdapter;
 import com.besome.sketch.design.DesignActivity;
 import pro.sketchware.coins.CoinConfig;
 import pro.sketchware.coins.RewardedAdHelper;
+import pro.sketchware.utility.ProjectMirror;
 import pro.sketchware.utility.StorageCaseFixer;
 import com.besome.sketch.editor.manage.library.ProjectComparator;
 import com.besome.sketch.projects.MyProjectSettingActivity;
@@ -45,6 +47,7 @@ import java.util.stream.IntStream;
 import a.a.a.DA;
 import a.a.a.DB;
 import a.a.a.lC;
+import a.a.a.yB;
 import dev.chrisbanes.insetter.Insetter;
 import mod.hey.studios.project.ProjectTracker;
 import mod.hey.studios.project.backup.BackupRestoreManager;
@@ -258,6 +261,15 @@ public class ProjectsFragment extends DA {
 
         executorService.execute(() -> {
             StorageCaseFixer.fix(); // merge ".MaxLogics" etc. into ".maxlogics" so projects show up
+            // bring back projects whose files vanished from .maxlogics (copy kept in the app's private storage)
+            int restoredProjects = ProjectMirror.restoreMissing();
+            if (restoredProjects > 0) {
+                Activity restoreActivity = getActivity();
+                if (restoreActivity != null) {
+                    restoreActivity.runOnUiThread(() -> Toast.makeText(restoreActivity,
+                            "Recovered " + restoredProjects + " project(s)", Toast.LENGTH_LONG).show());
+                }
+            }
             List<HashMap<String, Object>> loadedProjects = loadProjectsSafely();
             if (loadedProjects == null) {
                 // loading failed temporarily: keep the list that is already shown instead of emptying it
@@ -270,6 +282,9 @@ public class ProjectsFragment extends DA {
                     });
                 }
                 return;
+            }
+            for (HashMap<String, Object> project : loadedProjects) {
+                ProjectMirror.mirror(yB.c(project, "sc_id"));
             }
             loadedProjects.sort(new ProjectComparator(preference.d("sortBy"),preference.a("pinnedProject", "-1")));
 
