@@ -13,7 +13,7 @@
     <string name="link_ideas_url" translatable="false">https://discord.gg/4uxhMwCt</string>
     <string name="link_discord_invite" translatable="false"></string>
     <string name="link_telegram_invite" translatable="false"></string>
-    <!-- AdMob APP ID (ca-app-pub-5520231822477362~XXXXXXXXXX from the AdMob console). This is Google's TEST id: replace it. -->
+    <!-- AdMob APP ID (ca-app-pub-5520231822477362/8548105550 from the AdMob console). This is Google's TEST id: replace it. -->
     <string name="admob_app_id" translatable="false">ca-app-pub-3940256099942544~3347511713</string>
     <string name="link_coin_api" translatable="false">https://maxstudio.msto.online/maxstudio/api/</string>
     <string name="link_about_team" translatable="false">https://maxstudio.msto.online/maxstudio/api/about.php</string>
