@@ -4,14 +4,20 @@ public final class CoinConfig {
     private CoinConfig() {
     }
 
-    /** Unity Ads (Unity Dashboard -> MAX LOGICS -> Android). */
-    public static final String UNITY_GAME_ID = "800496051";
-    public static final String UNITY_REWARDED_PLACEMENT_ID = "BP_Rewarded_Android";
+    /** Your AdMob rewarded ad unit. */
+    public static final String ADMOB_REWARDED_UNIT_ID = "ca-app-pub-5520231822477362/8548105550";
+    /** Google's official TEST rewarded unit: always fills, never earns money. */
+    public static final String ADMOB_TEST_REWARDED_UNIT_ID = "ca-app-pub-3940256099942544/5224354917";
     /**
-     * true = Unity test ads (always available, but NO earnings). Use it to check that ads show up,
-     * then set it to false for real ads.
+     * true = Google test ads (they always show, so you can check the whole flow; NO earnings).
+     * Set to false for real ads once your AdMob App ID is in donottranslate.xml.
      */
-    public static final boolean UNITY_TEST_MODE = true;
+    public static final boolean ADMOB_TEST_MODE = true;
+
+    public static String rewardedUnitId() {
+        return ADMOB_TEST_MODE ? ADMOB_TEST_REWARDED_UNIT_ID : ADMOB_REWARDED_UNIT_ID;
+    }
+
     /** Shows a short toast when an ad fails to initialize / load / show, so the reason is visible. */
     public static final boolean DEBUG_MESSAGES = true;
 
