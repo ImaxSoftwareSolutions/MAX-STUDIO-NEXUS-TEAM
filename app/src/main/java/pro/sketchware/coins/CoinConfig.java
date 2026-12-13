@@ -7,8 +7,13 @@ public final class CoinConfig {
     /** Unity Ads (Unity Dashboard -> MAX LOGICS -> Android). */
     public static final String UNITY_GAME_ID = "800496051";
     public static final String UNITY_REWARDED_PLACEMENT_ID = "BP_Rewarded_Android";
-    /** Set to true only while testing (Unity test ads, no earnings). */
-    public static final boolean UNITY_TEST_MODE = false;
+    /**
+     * true = Unity test ads (always available, but NO earnings). Use it to check that ads show up,
+     * then set it to false for real ads.
+     */
+    public static final boolean UNITY_TEST_MODE = true;
+    /** Shows a short toast when an ad fails to initialize / load / show, so the reason is visible. */
+    public static final boolean DEBUG_MESSAGES = true;
 
     /** An ad is shown every 30 minutes. */
     public static final long AD_INTERVAL_MS = 30 * 60 * 1000L;
@@ -21,4 +26,5 @@ public final class CoinConfig {
     public static final String REASON_SCHEDULED = "scheduled";
     public static final String REASON_PROJECT_CREATE = "project_create";
     public static final String REASON_PROJECT_OPEN = "project_open";
+    public static final String REASON_PROJECT_BACK = "project_back";
 }

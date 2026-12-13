@@ -34,6 +34,7 @@ import com.besome.sketch.lib.base.BasePermissionAppCompatActivity;
 import pro.sketchware.coins.AccountStore;
 import pro.sketchware.coins.AuthActivity;
 import pro.sketchware.coins.CoinApi;
+import pro.sketchware.coins.RewardedAdHelper;
 import pro.sketchware.utility.StorageCaseFixer;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
@@ -347,6 +348,7 @@ public class MainActivity extends BasePermissionAppCompatActivity {
             // no account on this device -> open the create-account page directly
             startActivity(new Intent(this, AuthActivity.class));
         } else {
+            RewardedAdHelper.showReturnAdIfPending(this);
             AccountStore.addListener(coinListener);
             showCoins();
             CoinApi.fetchCoins(this, (ok, json, error) -> {

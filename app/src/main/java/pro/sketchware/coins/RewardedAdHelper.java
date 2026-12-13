@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.util.Log;
 import android.widget.Toast;
 
@@ -29,6 +30,8 @@ public final class RewardedAdHelper {
     private static boolean adReady;
     private static boolean loading;
     private static boolean showing;
+    private static boolean waitingForAd;
+    private static boolean returnAdPending;
 
     private RewardedAdHelper() {
     }
@@ -47,12 +50,32 @@ public final class RewardedAdHelper {
 
             @Override
             public void onInitializationFailed(UnityAds.UnityAdsInitializationError error, String message) {
-                Log.e(TAG, "Unity Ads initialization failed: [" + error + "] " + message);
+                debug("Unity init failed: " + error + " - " + message);
                 // try again later (e.g. no internet at app start)
                 initialized = false;
                 MAIN.postDelayed(() -> init(appContext), 60_000);
             }
         });
+    }
+
+    private static void debug(String text) {
+        Log.w(TAG, text);
+        if (CoinConfig.DEBUG_MESSAGES && appContext != null) {
+            MAIN.post(() -> Toast.makeText(appContext, text, Toast.LENGTH_LONG).show());
+        }
+    }
+
+    /** Set when a project is opened: the next time the project list is shown, an ad appears ("back" ad). */
+    public static void setReturnAdPending(boolean pending) {
+        returnAdPending = pending;
+    }
+
+    /** Called by the project list when it comes back to the screen. Shows the "back" ad if one is due and ready. */
+    public static void showReturnAdIfPending(Activity activity) {
+        if (!returnAdPending) return;
+        returnAdPending = false;
+        if (!AccountStore.isLoggedIn() || activity == null || activity.isFinishing()) return;
+        show(activity, CoinConfig.REASON_PROJECT_BACK, null);
     }
 
     public static boolean isShowing() {
@@ -81,7 +104,7 @@ public final class RewardedAdHelper {
 
             @Override
             public void onUnityAdsFailedToLoad(String placementId, UnityAds.UnityAdsLoadError error, String message) {
-                Log.e(TAG, "Ad failed to load for " + placementId + ": [" + error + "] " + message);
+                debug("Unity ad not loaded: " + error + " - " + message);
                 adReady = false;
                 loading = false;
                 MAIN.postDelayed(RewardedAdHelper::load, 30_000);
@@ -106,7 +129,7 @@ public final class RewardedAdHelper {
         UnityAds.show(activity, CoinConfig.UNITY_REWARDED_PLACEMENT_ID, new UnityAdsShowOptions(), new IUnityAdsShowListener() {
             @Override
             public void onUnityAdsShowFailure(String placementId, UnityAds.UnityAdsShowError error, String message) {
-                Log.e(TAG, "Ad failed to show for " + placementId + ": [" + error + "] " + message);
+                debug("Unity ad failed to show: " + error + " - " + message);
                 showing = false;
                 load();
                 if (done != null) done.onDone(false);
@@ -133,14 +156,38 @@ public final class RewardedAdHelper {
         return true;
     }
 
-    /** Project create/open: show an ad if possible, then continue. Never blocks the user if no ad is ready. */
+    /**
+     * Project create/open: show an ad, then continue. If no ad is ready yet it waits up to 3 seconds for one
+     * to load. If there is still none, the user continues without an ad (never blocked).
+     */
     public static void showThen(Activity activity, String reason, Runnable next) {
         if (!AccountStore.isLoggedIn() || activity == null || activity.isFinishing()) {
             next.run();
             return;
         }
-        boolean started = show(activity, reason, rewarded -> next.run());
-        if (!started) next.run();
+        if (waitingForAd) return; // a second tap while we are waiting for the first one
+        if (adReady) {
+            if (!show(activity, reason, rewarded -> next.run())) next.run();
+            return;
+        }
+        load();
+        waitingForAd = true;
+        Toast.makeText(activity, "Loading ad...", Toast.LENGTH_SHORT).show();
+        final long start = SystemClock.elapsedRealtime();
+        MAIN.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                if (adReady && !activity.isFinishing()) {
+                    waitingForAd = false;
+                    if (!show(activity, reason, rewarded -> next.run())) next.run();
+                } else if (activity.isFinishing() || SystemClock.elapsedRealtime() - start >= 3000) {
+                    waitingForAd = false;
+                    next.run();
+                } else {
+                    MAIN.postDelayed(this, 250);
+                }
+            }
+        }, 250);
     }
 
     private static void credit(Context context, String reason) {

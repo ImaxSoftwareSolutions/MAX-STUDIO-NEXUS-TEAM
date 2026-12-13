@@ -108,6 +108,7 @@ public class ProjectsFragment extends DA {
         ProjectTracker.setScId(sc_id);
         intent.putExtra("sc_id", sc_id);
         intent.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        RewardedAdHelper.setReturnAdPending(true); // ad when the user comes back from the project (back button)
         requireActivity().startActivity(intent);
     }
 
