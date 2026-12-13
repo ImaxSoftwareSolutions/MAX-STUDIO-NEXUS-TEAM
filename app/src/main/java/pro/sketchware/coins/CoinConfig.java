@@ -12,7 +12,7 @@ public final class CoinConfig {
      * true = Google test ads (they always show, so you can check the whole flow; NO earnings).
      * Set to false for real ads once your AdMob App ID is in donottranslate.xml.
      */
-    public static final boolean ADMOB_TEST_MODE = false;
+    public static final boolean ADMOB_TEST_MODE = true;
 
     public static String rewardedUnitId() {
         return ADMOB_TEST_MODE ? ADMOB_TEST_REWARDED_UNIT_ID : ADMOB_REWARDED_UNIT_ID;
